@@ -1,0 +1,199 @@
+import AppKit
+import SwiftUI
+
+struct Thresholds: Equatable {
+    let orange: Int
+    let red: Int
+
+    init?(orange: Int, red: Int) {
+        guard (1...100).contains(orange), (1...100).contains(red), orange < red else { return nil }
+        self.orange = orange
+        self.red = red
+    }
+
+    static let initial = Thresholds(orange: 60, red: 85)!
+
+    func color(_ percent: Int?) -> Color {
+        guard let percent else { return .primary }
+        if percent >= red { return .red }
+        if percent >= orange { return .orange }
+        return .primary
+    }
+}
+
+@MainActor
+final class MeterModel: ObservableObject {
+    @Published var conversations: [Conversation] = []
+    @Published var thresholds: Thresholds
+    @Published var samples: [AccountSample] = []
+    @Published var accountUnavailable = false
+    @Published var accountBusy = false
+    @Published var threadUnavailable = false
+    @Published var historyNotice = "Importing local token records…"
+    @Published var days: [TokenDay] = []
+    @Published var notice: String?
+    @Published var showSettings = false
+
+    let demo: Bool
+    private let offline: Bool
+    private let defaults: UserDefaults
+    private let threads = ThreadReader()
+    private let history: HistoryStore
+    private var readingThreads = false
+    private var importing = false
+    private var importTask: Task<Void, Never>?
+
+    init(demo: Bool = false, offline: Bool = false, defaults: UserDefaults = .standard, historyURL: URL? = nil) {
+        self.demo = demo
+        self.offline = offline
+        self.defaults = defaults
+        thresholds = Thresholds(orange: defaults.integer(forKey: "OrangeThreshold"),
+                                red: defaults.integer(forKey: "RedThreshold")) ?? .initial
+        let path = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appending(path: "Codex Meter/Usage.sqlite")
+        history = HistoryStore(url: historyURL ?? path)
+        if demo { populateDemo() }
+    }
+
+    var latest: AccountSample? { samples.last }
+    var accountBadge: String? {
+        if let shortWindow = latest?.metrics.windows.first(where: { $0.minutes == 300 }) {
+            return "\(shortWindow.used)% 5h"
+        }
+        if let latest, let spend = latest.metrics.spend, spend.isCalendarMonthly(at: latest.date),
+           let percent = spend.percent { return "\(percent)% mo" }
+        guard let window = latest?.metrics.windows.first(where: \.isMonthly) ??
+                latest?.metrics.windows.first(where: { $0.minutes == 10080 }) ??
+                latest?.metrics.windows.first else { return nil }
+        let unit: String
+        switch window.minutes {
+        case 10080: unit = "wk"
+        case 300: unit = "5h"
+        default:
+            if window.isMonthly { unit = "mo" }
+            else if let minutes = window.minutes { unit = "\(minutes)m" }
+            else { return nil }
+        }
+        return "\(window.used)% \(unit)"
+    }
+
+    func save(_ value: Thresholds) {
+        defaults.set(value.orange, forKey: "OrangeThreshold")
+        defaults.set(value.red, forKey: "RedThreshold")
+        thresholds = value
+        showSettings = false
+    }
+
+    func refreshThreads() {
+        guard !demo, !readingThreads else { return }
+        readingThreads = true
+        Task {
+            defer { readingThreads = false }
+            do {
+                conversations = try await threads.recent()
+                threadUnavailable = false
+            } catch {
+                conversations = conversations.map { Conversation(id: $0.id, title: $0.title, reading: nil) }
+                threadUnavailable = true
+            }
+        }
+    }
+
+    func refreshAccount() {
+        guard !demo, !accountBusy else { return }
+        accountBusy = true
+        Task {
+            defer { accountBusy = false }
+            if let stored = try? await history.snapshots(), !stored.isEmpty { samples = stored }
+            do {
+                if offline { throw StorageError.unavailable }
+                let metrics = try await Task.detached(priority: .utility) { try AccountClient.live() }.value
+                let time = Date.now
+                samples.append(AccountSample(date: time, metrics: metrics))
+                samples.removeAll { $0.date < time.addingTimeInterval(-40 * 86400) }
+                accountUnavailable = false
+                do {
+                    try await history.save(metrics, at: time)
+                } catch {
+                    notice = "Account usage updated. Local snapshot could not be saved."
+                }
+            } catch {
+                accountUnavailable = true
+            }
+        }
+    }
+
+    func importHistory() {
+        guard !demo, !importing else { return }
+        importing = true
+        importTask = Task(priority: .utility) {
+            defer { importing = false }
+            do {
+                let complete = try await history.importSessions()
+                days = try await history.days()
+                historyNotice = complete ? "" : "Some local records could not be read. Import will retry."
+            } catch {
+                historyNotice = "Local history is temporarily unavailable."
+            }
+        }
+    }
+
+    func openToCompact(_ chat: Conversation, completion: @escaping () -> Void) {
+        guard !demo else { return }
+        let workspace = NSWorkspace.shared
+        guard let application = workspace.urlForApplication(toOpen: chat.link) else {
+            notice = "macOS could not find an app for the Codex link."
+            return
+        }
+        workspace.open([chat.link], withApplicationAt: application, configuration: .init()) { _, error in
+            Task { @MainActor in
+                if error != nil {
+                    self.notice = "macOS could not open this Codex conversation."
+                    return
+                }
+                NSPasteboard.general.clearContents()
+                if NSPasteboard.general.setString("/compact", forType: .string) {
+                    self.notice = "/compact copied. Paste it into Codex and send."
+                    completion()
+                } else {
+                    self.notice = "Conversation opened. Type /compact in Codex."
+                }
+            }
+        }
+    }
+
+    private func populateDemo() {
+        thresholds = .initial
+        let titles = ["Refine the trail map", "Build the recipe importer", "Review the release checklist"]
+        conversations = zip(titles, [68, 89, 24]).map { title, pct in
+            Conversation(id: UUID(), title: title, reading: ContextReading(used: Int64(pct * 4_750), limit: 475_000))
+        }
+        let calendar = Calendar.current
+        let now = Date.now
+        let reset = SpendCounter.utc.dateInterval(of: .month, for: now)!.end
+        let monthStart = SpendCounter.utc.dateInterval(of: .month, for: now)!.start
+        let used: [Decimal] = [19, 28, 35, 49, 52, 58, 64]
+        samples = used.enumerated().map { index, amount in
+            let date = monthStart.addingTimeInterval(now.timeIntervalSince(monthStart) * Double(index + 1) / 7)
+            return AccountSample(date: date, metrics: AccountMetrics(windows: [
+                AllowanceWindow(id: "primary", used: 27, minutes: 300, reset: now.addingTimeInterval(7200)),
+                AllowanceWindow(id: "secondary", used: 41, minutes: 10080, reset: now.addingTimeInterval(259200))
+            ], spend: SpendCounter(used: amount, limit: 100, reset: reset, unit: "usd")))
+        }
+        let startToday = calendar.startOfDay(for: now)
+        let baseline = startToday.addingTimeInterval(-240)
+        samples.removeAll { $0.date >= baseline && $0.date < now }
+        if baseline >= monthStart {
+            samples.insert(AccountSample(date: baseline, metrics: AccountMetrics(windows: [],
+                spend: SpendCounter(used: Decimal(string: "59.75")!, limit: 100, reset: reset, unit: "usd"))),
+                at: samples.count - 1)
+        }
+        days = (0..<90).reversed().compactMap { age in
+            guard let date = calendar.date(byAdding: .day, value: -age, to: startToday) else { return nil }
+            let trend = Int64((age * 677 + age * age * 113) % 750)
+            return TokenDay(date: date, counts: [190_000 + trend * 1040, 80_000 + trend * 390,
+                                                  35_000 + trend * 110, age.isMultiple(of: 4) ? 49_000 : 0])
+        }
+        historyNotice = ""
+    }
+}
