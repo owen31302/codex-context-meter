@@ -157,8 +157,9 @@ enum AccountClient {
                 pending.append(bytes)
             }
         }
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "development"
         try send(["id": 1, "method": "initialize", "params": [
-            "clientInfo": ["name": "codex_meter", "title": "Codex Context Meter", "version": "1.0.4"]
+            "clientInfo": ["name": "codex_meter", "title": "Codex Context Meter", "version": version]
         ]])
         _ = try receive(1)
         try send(["method": "initialized"])
