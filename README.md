@@ -8,7 +8,7 @@ See how much context your latest Codex desktop conversation has used, directly i
 
 **Requires macOS 14 or later, an Apple silicon or Intel Mac, and the Codex desktop app.** Sign in to Codex with your personal ChatGPT account to see account limits.
 
-1. Open the [latest GitHub Release](https://github.com/owen31302/codex-context-meter/releases/latest). Under **Assets**, download **Codex-Context-Meter-1.0.3-Universal.dmg**.
+1. Open the [latest GitHub Release](https://github.com/owen31302/codex-context-meter/releases/latest). Under **Assets**, download **Codex-Context-Meter-1.0.4-Universal.dmg**.
 2. Open the DMG and drag **Codex Context Meter.app** onto the **Applications** shortcut.
 3. Open **Codex Context Meter** from Applications. Look for the gauge in the menu bar.
 

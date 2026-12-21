@@ -241,8 +241,9 @@ struct HistoryContent: View {
     @ObservedObject var model: MeterModel
     @State private var range = 30
     static let categories = ["Cached input", "Uncached input", "Output", "Unclassified"]
+    private static let chartBlue = Color(red: 0.26, green: 0.54, blue: 0.87)
     static let palette: [Color] = [
-        Color(red: 0.26, green: 0.54, blue: 0.87),
+        chartBlue.opacity(0.46),
         Color(red: 0.36, green: 0.70, blue: 0.72),
         Color(red: 0.53, green: 0.41, blue: 0.78),
         Color(red: 0.59, green: 0.62, blue: 0.68)
@@ -308,7 +309,7 @@ struct HistoryContent: View {
             if visible.contains(where: { $0.counts.contains(where: { $0 > 0 }) }) {
                 Chart {
                     ForEach(visible) { day in
-                        ForEach(Self.categories.indices.reversed(), id: \.self) { category in
+                        ForEach(Self.categories.indices, id: \.self) { category in
                             BarMark(x: .value("Date", day.date, unit: .day),
                                     y: .value("Tokens", day.counts[category]))
                                 .foregroundStyle(by: .value("Category", Self.categories[category]))
@@ -402,10 +403,10 @@ struct HistoryContent: View {
                     if let spend = sample.metrics.spend {
                         LineMark(x: .value("Sample time", sample.date),
                                  y: .value("USD", NSDecimalNumber(decimal: spend.used).doubleValue))
-                            .foregroundStyle(Self.palette[0])
+                            .foregroundStyle(Self.chartBlue)
                         PointMark(x: .value("Sample time", sample.date),
                                   y: .value("USD", NSDecimalNumber(decimal: spend.used).doubleValue))
-                            .foregroundStyle(Self.palette[0])
+                            .foregroundStyle(Self.chartBlue)
                             .symbolSize(12)
                     }
                 }
