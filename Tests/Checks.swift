@@ -16,6 +16,10 @@ struct Checks {
         precondition(before.percent == 9 && before.filled == 1)
         precondition(after.percent == 4 && after.filled == 0)
         let now = Date.now
+        let countdown = ResetCountdown(reset: now.addingTimeInterval(5_001), now: now)
+        precondition(countdown.label() == "Resets in 1h 24m")
+        precondition(countdown.label(precise: true) == "Resets in 1h 23m 21s")
+        precondition(ResetCountdown(reset: now, now: now).label() == "Reset time reached")
         let iso = ISO8601DateFormatter()
         iso.formatOptions.insert(.withFractionalSeconds)
         func line(total: Int, input: Int?, cached: Int?, output: Int?, context: Int, date: Date = .now) throws -> Data {

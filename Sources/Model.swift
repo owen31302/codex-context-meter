@@ -176,7 +176,7 @@ final class MeterModel: ObservableObject {
         samples = used.enumerated().map { index, amount in
             let date = monthStart.addingTimeInterval(now.timeIntervalSince(monthStart) * Double(index + 1) / 7)
             return AccountSample(date: date, metrics: AccountMetrics(windows: [
-                AllowanceWindow(id: "primary", used: 27, minutes: 300, reset: now.addingTimeInterval(7200)),
+                AllowanceWindow(id: "primary", used: 27, minutes: 300, reset: now.addingTimeInterval(5040)),
                 AllowanceWindow(id: "secondary", used: 41, minutes: 10080, reset: now.addingTimeInterval(259200))
             ], spend: SpendCounter(used: amount, limit: 100, reset: reset, unit: "usd")))
         }

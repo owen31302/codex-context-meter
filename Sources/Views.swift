@@ -144,8 +144,12 @@ struct MenuContent: View {
                         Text("\(window.used)% used · \(window.remaining)% left").monospacedDigit()
                     }
                     if let reset = window.reset {
-                        Text("Resets \(reset.formatted(date: .abbreviated, time: .shortened))")
-                            .font(.caption).foregroundStyle(Color.primary.opacity(0.82))
+                        if window.minutes == 300 {
+                            ResetCountdownLabel(reset: reset)
+                        } else {
+                            Text("Resets \(reset.formatted(date: .abbreviated, time: .shortened))")
+                                .font(.caption).foregroundStyle(Color.primary.opacity(0.82))
+                        }
                     }
                 }
                 Text("Last updated \(latest.date.formatted(date: .abbreviated, time: .shortened))")
@@ -177,6 +181,23 @@ struct MenuContent: View {
         }
         .controlSize(.small)
         .padding(.top, 12)
+    }
+}
+
+private struct ResetCountdownLabel: View {
+    let reset: Date
+    @State private var hovering = false
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { timeline in
+            Text(ResetCountdown(reset: reset, now: timeline.date).label(precise: hovering))
+                .font(.caption.monospacedDigit())
+                .foregroundStyle(Color.primary.opacity(0.82))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .onHover { hovering = $0 }
+        .help("Scheduled reset: \(reset.formatted(.dateTime.month(.abbreviated).day().hour().minute().second().timeZone()))")
     }
 }
 

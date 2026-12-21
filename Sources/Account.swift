@@ -18,6 +18,26 @@ struct AllowanceWindow: Codable, Identifiable {
     var remaining: Int { max(0, 100 - used) }
 }
 
+struct ResetCountdown {
+    let seconds: Int
+
+    init(reset: Date, now: Date) {
+        seconds = Int(max(0, reset.timeIntervalSince(now)).rounded(.up))
+    }
+
+    func label(precise: Bool = false) -> String {
+        guard seconds > 0 else { return "Reset time reached" }
+        let minutes = precise ? seconds / 60 : (seconds + 59) / 60
+        let hours = minutes / 60
+        let remainder = minutes % 60
+        let duration = hours > 0 ? "\(hours)h \(remainder)m" : "\(minutes)m"
+        if precise {
+            return minutes == 0 ? "Resets in \(seconds)s" : "Resets in \(duration) \(seconds % 60)s"
+        }
+        return "Resets in \(duration)"
+    }
+}
+
 struct SpendCounter: Codable {
     let used: Decimal
     let limit: Decimal?
@@ -138,7 +158,7 @@ enum AccountClient {
             }
         }
         try send(["id": 1, "method": "initialize", "params": [
-            "clientInfo": ["name": "codex_meter", "title": "Codex Meter", "version": "1.0.1"]
+            "clientInfo": ["name": "codex_meter", "title": "Codex Meter", "version": "1.0.2"]
         ]])
         _ = try receive(1)
         try send(["method": "initialized"])
