@@ -94,10 +94,9 @@ final class MenuController: NSObject, NSApplicationDelegate, NSWindowDelegate {
         guard let statusHost, let item, let button = item.button else { return }
         statusHost.rootView = StatusContent(model: model)
         item.length = ceil(statusHost.fittingSize.width)
-        let context = model.conversations.first?.reading.map { "Context \($0.percent)% used" } ?? "Context unavailable"
-        let label = ["Codex Meter", context, model.accountBadge].compactMap { $0 }.joined(separator: ", ")
+        let label = model.statusHelp()
         button.setAccessibilityLabel(label)
-        button.toolTip = label
+        if button.toolTip != label { button.toolTip = label }
         if panel?.isVisible == true { sizePanel() }
     }
 

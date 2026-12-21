@@ -70,7 +70,10 @@ struct Checks {
         precondition(Thresholds(orange: 60, red: 101) == nil)
         let model = MeterModel(defaults: defaults)
         precondition(model.thresholds == .initial)
-        precondition(MeterModel(demo: true).accountBadge == "27% 5h")
+        let demo = MeterModel(demo: true)
+        precondition(demo.accountBadge == "27% 5h")
+        precondition(demo.statusHelp(now: demo.latest!.date).contains("5-hour limit: Resets in 1h 24m"))
+        precondition(!model.statusHelp().contains("Resets in"))
         let selected = Thresholds(orange: 7, red: 9)!
         model.showSettings = true
         model.save(selected)

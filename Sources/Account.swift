@@ -158,7 +158,7 @@ enum AccountClient {
             }
         }
         try send(["id": 1, "method": "initialize", "params": [
-            "clientInfo": ["name": "codex_meter", "title": "Codex Meter", "version": "1.0.2"]
+            "clientInfo": ["name": "codex_meter", "title": "Codex Context Meter", "version": "1.0.3"]
         ]])
         _ = try receive(1)
         try send(["method": "initialized"])

@@ -53,7 +53,7 @@ struct MenuContent: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
                 Image(systemName: "gauge.with.dots.needle.50percent").foregroundStyle(Color.primary.opacity(0.82))
-                Text("Codex Meter").font(.headline)
+                Text("Codex Context Meter").font(.headline)
                 Spacer()
                 Button {
                     model.showSettings.toggle()
@@ -265,7 +265,7 @@ struct HistoryContent: View {
         HStack {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Usage History").font(.system(size: 24, weight: .semibold))
-                Text("Codex Meter").font(.callout).foregroundStyle(Color.primary.opacity(0.82))
+                Text("Codex Context Meter").font(.callout).foregroundStyle(Color.primary.opacity(0.82))
             }
             Spacer()
             Button("Refresh", systemImage: "arrow.clockwise") {

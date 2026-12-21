@@ -56,6 +56,13 @@ final class MeterModel: ObservableObject {
     }
 
     var latest: AccountSample? { samples.last }
+    func statusHelp(now: Date = .now) -> String {
+        let context = conversations.first?.reading.map { "Context \($0.percent)% used" } ?? "Context unavailable"
+        let reset = latest?.metrics.windows.first(where: { $0.minutes == 300 })?.reset
+        let countdown = reset.map { "5-hour limit: \(ResetCountdown(reset: $0, now: now).label())" }
+        return ["Codex Context Meter", context, accountBadge, countdown].compactMap { $0 }.joined(separator: " · ")
+    }
+
     var accountBadge: String? {
         if let shortWindow = latest?.metrics.windows.first(where: { $0.minutes == 300 }) {
             return "\(shortWindow.used)% 5h"
