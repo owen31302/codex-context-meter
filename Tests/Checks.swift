@@ -65,16 +65,20 @@ struct Checks {
         let suite = "local.codexmeter.checks.\(UUID())"
         let defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
-        precondition(Thresholds(orange: 0, red: 60) == nil)
-        precondition(Thresholds(orange: 60, red: 60) == nil)
-        precondition(Thresholds(orange: 60, red: 101) == nil)
+        precondition(Thresholds(yellow: 0, red: 60) == nil)
+        precondition(Thresholds(yellow: 60, red: 60) == nil)
+        precondition(Thresholds(yellow: 60, red: 101) == nil)
         let model = MeterModel(defaults: defaults)
-        precondition(model.thresholds == .initial)
+        precondition(model.thresholds.yellow == 75 && model.thresholds.red == 90)
+        precondition(model.thresholds.color(74) == .primary)
+        precondition(model.thresholds.color(75) == .yellow)
+        precondition(model.thresholds.color(89) == .yellow)
+        precondition(model.thresholds.color(90) == .red)
         let demo = MeterModel(demo: true)
         precondition(demo.accountBadge == "27% 5h")
         precondition(demo.statusHelp(now: demo.latest!.date).contains("5-hour limit: Resets in 1h 24m"))
         precondition(!model.statusHelp().contains("Resets in"))
-        let selected = Thresholds(orange: 7, red: 9)!
+        let selected = Thresholds(yellow: 7, red: 9)!
         model.showSettings = true
         model.save(selected)
         precondition(!model.showSettings && model.thresholds == selected)

@@ -2,21 +2,21 @@ import AppKit
 import SwiftUI
 
 struct Thresholds: Equatable {
-    let orange: Int
+    let yellow: Int
     let red: Int
 
-    init?(orange: Int, red: Int) {
-        guard (1...100).contains(orange), (1...100).contains(red), orange < red else { return nil }
-        self.orange = orange
+    init?(yellow: Int, red: Int) {
+        guard (1...100).contains(yellow), (1...100).contains(red), yellow < red else { return nil }
+        self.yellow = yellow
         self.red = red
     }
 
-    static let initial = Thresholds(orange: 60, red: 85)!
+    static let initial = Thresholds(yellow: 75, red: 90)!
 
     func color(_ percent: Int?) -> Color {
         guard let percent else { return .primary }
         if percent >= red { return .red }
-        if percent >= orange { return .orange }
+        if percent >= yellow { return .yellow }
         return .primary
     }
 }
@@ -47,7 +47,8 @@ final class MeterModel: ObservableObject {
         self.demo = demo
         self.offline = offline
         self.defaults = defaults
-        thresholds = Thresholds(orange: defaults.integer(forKey: "OrangeThreshold"),
+        // Keep the original preference key so saved thresholds carry over.
+        thresholds = Thresholds(yellow: defaults.integer(forKey: "OrangeThreshold"),
                                 red: defaults.integer(forKey: "RedThreshold")) ?? .initial
         let path = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appending(path: "Codex Meter/Usage.sqlite")
@@ -85,7 +86,7 @@ final class MeterModel: ObservableObject {
     }
 
     func save(_ value: Thresholds) {
-        defaults.set(value.orange, forKey: "OrangeThreshold")
+        defaults.set(value.yellow, forKey: "OrangeThreshold")
         defaults.set(value.red, forKey: "RedThreshold")
         thresholds = value
         showSettings = false
@@ -172,7 +173,7 @@ final class MeterModel: ObservableObject {
     private func populateDemo() {
         thresholds = .initial
         let titles = ["Refine the trail map", "Build the recipe importer", "Review the release checklist"]
-        conversations = zip(titles, [68, 89, 24]).map { title, pct in
+        conversations = zip(titles, [78, 94, 24]).map { title, pct in
             Conversation(id: UUID(), title: title, reading: ContextReading(used: Int64(pct * 4_750), limit: 475_000))
         }
         let calendar = Calendar.current

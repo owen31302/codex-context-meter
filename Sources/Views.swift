@@ -98,7 +98,6 @@ struct MenuContent: View {
                         HStack(spacing: 8) {
                             Segments(reading: chat.reading, thresholds: model.thresholds)
                             Text(chat.reading.map { "\($0.percent)% used" } ?? "No data")
-                                .foregroundStyle(model.thresholds.color(chat.reading?.percent))
                                 .monospacedDigit().fixedSize()
                         }
                         .help(chat.reading?.help ?? "Context usage is unavailable")
@@ -203,23 +202,23 @@ private struct ResetCountdownLabel: View {
 
 struct ThresholdEditor: View {
     @ObservedObject var model: MeterModel
-    @State private var orange = ""
+    @State private var yellow = ""
     @State private var red = ""
 
     private var value: Thresholds? {
         func parse(_ text: String) -> Int? { Int(text.trimmingCharacters(in: .whitespaces)) }
-        guard let first = parse(orange), let second = parse(red) else { return nil }
-        return Thresholds(orange: first, red: second)
+        guard let first = parse(yellow), let second = parse(red) else { return nil }
+        return Thresholds(yellow: first, red: second)
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Color thresholds").font(.subheadline.weight(.semibold))
             HStack(spacing: 12) {
-                TextField("Orange (%)", text: $orange)
+                TextField("Yellow (%)", text: $yellow)
                 TextField("Red (%)", text: $red)
             }
-            Text("Enter whole percentages from 1 to 100. Orange must be lower than red.")
+            Text("Enter whole percentages from 1 to 100. Yellow must be lower than red.")
                 .font(.caption).foregroundStyle(Color.primary.opacity(0.82))
             HStack {
                 Spacer()
@@ -231,7 +230,7 @@ struct ThresholdEditor: View {
         }
         .padding(.top, 12)
         .onAppear {
-            orange = String(model.thresholds.orange)
+            yellow = String(model.thresholds.yellow)
             red = String(model.thresholds.red)
         }
     }
