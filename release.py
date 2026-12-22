@@ -26,7 +26,7 @@ GIT_ENV = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
 
 
 def git(*args):
-    return subprocess.check_output(["git", *args], cwd=ROOT, env=GIT_ENV, text=True).strip()
+    return subprocess.check_output(["git", *args], cwd=ROOT, env=GIT_ENV, text=True).rstrip("\n")
 
 
 def run(*args):
