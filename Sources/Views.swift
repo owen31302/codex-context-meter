@@ -250,6 +250,7 @@ struct HistoryContent: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             header
+            fiveHourChart(FiveHourHistory(model.samples))
             if let history = SpendHistory(model.samples) { spendOverview(history) }
             tokenChart
             if let history = SpendHistory(model.samples), history.counter.isCalendarMonthly(at: history.latest.date) {
@@ -274,6 +275,71 @@ struct HistoryContent: View {
             }
             .disabled(model.accountBusy)
         }
+    }
+
+    private func fiveHourChart(_ history: FiveHourHistory) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("5-hour quota usage").font(.headline)
+                Spacer()
+                if let last = history.last {
+                    Text("\(last.percent)% used").font(.callout.weight(.semibold)).monospacedDigit()
+                }
+            }
+            if let first = history.points.first, let last = history.last {
+                let padding = max(60, last.date.timeIntervalSince(first.date) * 0.04)
+                let sampleRange = first.date.addingTimeInterval(-padding)...last.date.addingTimeInterval(padding)
+                Chart {
+                    if let reset = history.previousReset, sampleRange.contains(reset) {
+                        RuleMark(x: .value("Quota reset", reset))
+                            .foregroundStyle(Color.secondary)
+                            .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
+                            .annotation(position: .top) {
+                                Text("Reset").font(.caption2).foregroundStyle(.secondary)
+                            }
+                    }
+                    ForEach(history.points) { point in
+                        LineMark(x: .value("Sample time", point.date), y: .value("Used", point.percent),
+                                 series: .value("Segment", point.segment))
+                            .foregroundStyle(Self.chartBlue)
+                        PointMark(x: .value("Sample time", point.date), y: .value("Used", point.percent))
+                            .foregroundStyle(Self.chartBlue)
+                            .symbolSize(11)
+                    }
+                }
+                .chartXScale(domain: sampleRange)
+                .chartYScale(domain: 0...100)
+                .chartXAxis {
+                    AxisMarks(values: .automatic(desiredCount: 5)) {
+                        AxisGridLine()
+                        AxisValueLabel(format: .dateTime.hour().minute(), anchor: .top)
+                    }
+                }
+                .chartYAxis {
+                    AxisMarks(position: .leading, values: [0, 25, 50, 75, 100]) { mark in
+                        AxisGridLine()
+                        AxisValueLabel {
+                            if let value = mark.as(Int.self) { Text("\(value)%") }
+                        }
+                    }
+                }
+                .accessibilityLabel("Five-hour account quota used over time")
+                .frame(height: 155)
+                if history.points.count == 1 {
+                    Text("The trend appears after another sample in this quota window.")
+                        .font(.caption)
+                        .foregroundStyle(Color.primary.opacity(0.82))
+                }
+                Text("Last sampled \(last.date.formatted(date: .omitted, time: .shortened)) · Scheduled reset \(last.reset.formatted(date: .omitted, time: .shortened))")
+                    .font(.caption)
+                    .foregroundStyle(Color.primary.opacity(0.82))
+            } else {
+                Text("No recent five-hour quota snapshots. Refresh to start tracking.")
+                    .font(.callout)
+                    .foregroundStyle(Color.primary.opacity(0.82))
+            }
+        }
+        .historyCard()
     }
 
     private var tokenChart: some View {

@@ -87,6 +87,26 @@ struct Checks {
         precondition(reloaded.thresholds == selected)
         precondition(reloaded.thresholds.color(after.percent) == .primary)
 
+        let previousReset = now.addingTimeInterval(-60 * 60)
+        let upcomingReset = now.addingTimeInterval(4 * 60 * 60)
+        func quota(_ minutesAgo: Int, _ used: Int, reset: Date, window: Int = 300) -> AccountSample {
+            AccountSample(date: now.addingTimeInterval(-Double(minutesAgo * 60)),
+                          metrics: AccountMetrics(windows: [
+                            AllowanceWindow(id: "quota", used: used, minutes: window, reset: reset)
+                          ], spend: nil))
+        }
+        let quotaHistory = FiveHourHistory([
+            quota(75, 80, reset: previousReset),
+            quota(65, 87, reset: previousReset),
+            quota(55, 2, reset: upcomingReset.addingTimeInterval(-89)),
+            quota(50, 9, reset: upcomingReset),
+            quota(45, 10, reset: upcomingReset, window: 10080),
+            quota(10, 30, reset: upcomingReset)
+        ], now: now)
+        precondition(quotaHistory.points.map(\.percent) == [80, 87, 2, 9, 30])
+        precondition(quotaHistory.points.map(\.segment) == [0, 0, 1, 1, 2])
+        precondition(quotaHistory.previousReset == previousReset)
+
         let local = SpendCounter.utc
         let date = iso.date(from: "2026-12-10T14:00:00.000Z")!
         let midnight = local.startOfDay(for: date)

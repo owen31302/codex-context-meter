@@ -24,7 +24,7 @@ To **open at login**, add Codex Context Meter in **System Settings â†’ General â
 - **Five-hour account limit.** The menu bar shows the percentage used, labeled `5h`. Hover over the menu bar item to see when it resets. The panel shows a live reset countdown such as `Resets in 1h 24m`. Hover over it for seconds and the exact local reset time. The weekly limit is also visible in the panel when reported.
 - **Thresholds.** Open the gear to set yellow and red context thresholds. The defaults are 75% and 90%. Enter whole numbers from 1 to 100 with yellow below red, then click **Save**.
 - **Open to Compact.** Open a specific conversation and copy `/compact`. Paste it into the Codex composer and send it. The context meter updates after Codex writes the new reading. [Codex commands and links](https://learn.chatgpt.com/docs/app/commands)
-- **Usage History.** See 7, 30 or 90 days of local tokens by cached input, uncached input, output and unclassified usage. Spend and projection appear only when the account provides the applicable monetary data.
+- **Usage History.** Follow the percentage of your five-hour quota used. The chart shows observed samples, with separate lines across resets. See 7, 30 or 90 days of local tokens by cached input, uncached input, output and unclassified usage. Spend and projection appear only when the account provides the applicable monetary data.
 
 **Fixture screenshots**
 

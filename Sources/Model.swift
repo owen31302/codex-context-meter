@@ -183,10 +183,10 @@ final class MeterModel: ObservableObject {
         let used: [Decimal] = [19, 28, 35, 49, 52, 58, 64]
         samples = used.enumerated().map { index, amount in
             let date = monthStart.addingTimeInterval(now.timeIntervalSince(monthStart) * Double(index + 1) / 7)
-            return AccountSample(date: date, metrics: AccountMetrics(windows: [
+            return AccountSample(date: date, metrics: AccountMetrics(windows: index == used.count - 1 ? [
                 AllowanceWindow(id: "primary", used: 27, minutes: 300, reset: now.addingTimeInterval(5040)),
                 AllowanceWindow(id: "secondary", used: 41, minutes: 10080, reset: now.addingTimeInterval(259200))
-            ], spend: SpendCounter(used: amount, limit: 100, reset: reset, unit: "usd")))
+            ] : [], spend: SpendCounter(used: amount, limit: 100, reset: reset, unit: "usd")))
         }
         let startToday = calendar.startOfDay(for: now)
         let baseline = startToday.addingTimeInterval(-240)
@@ -196,6 +196,20 @@ final class MeterModel: ObservableObject {
                 spend: SpendCounter(used: Decimal(string: "59.75")!, limit: 100, reset: reset, unit: "usd"))),
                 at: samples.count - 1)
         }
+        let previousReset = now.addingTimeInterval(-3 * 3600)
+        let nextReset = now.addingTimeInterval(5040)
+        let demoQuota = [(-290, 19), (-275, 43), (-260, 73), (-245, 74),
+                         (-230, 82), (-215, 84), (-200, 86), (-185, 87),
+                         (-175, 2), (-160, 6), (-145, 9), (-130, 12),
+                         (-115, 13), (-100, 14), (-85, 14), (-70, 18),
+                         (-55, 20), (-40, 23), (-25, 24), (-10, 26)]
+        for (minuteOffset, used) in demoQuota {
+            let date = now.addingTimeInterval(Double(minuteOffset * 60))
+            let reset = date < previousReset ? previousReset : nextReset
+            let window = AllowanceWindow(id: "primary", used: used, minutes: 300, reset: reset)
+            samples.append(AccountSample(date: date, metrics: AccountMetrics(windows: [window], spend: nil)))
+        }
+        samples.sort { $0.date < $1.date }
         days = (0..<90).reversed().compactMap { age in
             guard let date = calendar.date(byAdding: .day, value: -age, to: startToday) else { return nil }
             let trend = Int64((age * 677 + age * age * 113) % 750)

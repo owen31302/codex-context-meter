@@ -72,6 +72,46 @@ struct AccountSample: Identifiable {
     let metrics: AccountMetrics
 }
 
+struct FiveHourHistory {
+    struct Point: Identifiable {
+        var id: Date { date }
+        let date: Date
+        let percent: Int
+        let reset: Date
+        let cycle: Int
+        let segment: Int
+    }
+
+    let points: [Point]
+    var last: Point? { points.last }
+    var previousReset: Date? {
+        points.last { $0.cycle != last?.cycle }?.reset
+    }
+
+    init(_ samples: [AccountSample], now: Date = .now) {
+        let earliest = now.addingTimeInterval(-12 * 60 * 60)
+        var observed: [Point] = []
+        var cycle = 0
+        var segment = 0
+        for sample in samples where sample.date >= earliest && sample.date <= now {
+            guard let window = sample.metrics.windows.first(where: { $0.minutes == 300 }),
+                  let reset = window.reset, reset >= sample.date else { continue }
+            if let previous = observed.last {
+                // The server can shift a future reset slightly as usage starts.
+                let newCycle = sample.date >= previous.reset ||
+                    abs(reset.timeIntervalSince(previous.reset)) >= 5 * 60
+                if newCycle { cycle += 1 }
+                if newCycle || sample.date.timeIntervalSince(previous.date) > 20 * 60 ||
+                    window.used < previous.percent {
+                    segment += 1
+                }
+            }
+            observed.append(Point(date: sample.date, percent: window.used, reset: reset, cycle: cycle, segment: segment))
+        }
+        points = observed.filter { $0.cycle >= cycle - 1 }
+    }
+}
+
 struct SpendHistory {
     let counter: SpendCounter
     let latest: AccountSample
