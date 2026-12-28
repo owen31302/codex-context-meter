@@ -19,10 +19,9 @@ import CoreFoundation
 struct ContextReading: Equatable {
     let used: Int64
     let limit: Int64
-    private var ratio: Double { min(1, max(0, Double(used) / Double(limit))) }
+    private var ratio: Double { min(1, Double(used) / Double(limit)) }
     var percent: Int { 100 - Int(((1 - ratio) * 100).rounded()) }
-    var remaining: Int { 100 - percent }
-    var remainingCells: Int { Int(((1 - ratio) * 10).rounded()) }
+    var filled: Int { Int((ratio * 10).rounded()) }
     var help: String { "\(used.formatted()) tokens used / \(limit.formatted()) maximum" }
 }
 

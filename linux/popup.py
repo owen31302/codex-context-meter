@@ -15,7 +15,7 @@ gi.require_version("PangoCairo", "1.0")
 gi.require_foreign("cairo")
 from gi.repository import Pango, PangoCairo
 
-from meter import context_balance, quota_remaining, quota_text
+from meter import five_hour_remaining, quota_text
 from usage import spending, thresholds
 
 WIDTH, HEIGHT = 420, 470
@@ -68,14 +68,13 @@ def render(rows, windows, sampled, failed, busy):
         if reading:
             used, limit = reading
             fraction = used / limit
-            balance, filled = context_balance(reading)
             color = ((0.94, 0.36, 0.36) if fraction * 100 >= critical else
                      (0.98, 0.76, 0.34) if fraction * 100 >= warning else (0.45, 0.75, 0.98))
             for cell in range(10):
                 box(25 + cell * 8, top + 32, 6, 9,
-                    color if cell < filled else (0.28, 0.31, 0.36))
-            text(113, top + 42, f"{balance}% left", 12)
-            text(25, top + 55, f"{max(0, limit - used):,} / {limit:,} tokens left", 10, muted=True)
+                    color if fraction * 10 > cell else (0.28, 0.31, 0.36))
+            text(113, top + 42, f"{fraction:.0%} used", 12)
+            text(25, top + 55, f"{used:,} / {limit:,} tokens", 10, muted=True)
         else:
             text(25, top + 42, "No context data", 12, muted=True)
         button(283, top + 29, 113, "Open to Compact")
@@ -86,7 +85,11 @@ def render(rows, windows, sampled, failed, busy):
         window = windows.get(duration)
         text(16, y, title, bold=True)
         if window:
-            text(106, y, f"{quota_remaining(window):g}% left")
+            used = window["usedPercent"]
+            if duration == 300:
+                text(106, y, f"{five_hour_remaining(window):g}% left")
+            else:
+                text(106, y, f"{used:g}% used  ·  {max(0, 100 - used):g}% left")
             countdown = quota_text(window).partition(" · ")[2]
             if countdown:
                 text(106, y + 17, countdown.capitalize(), 11, muted=True)

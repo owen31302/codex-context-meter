@@ -27,7 +27,7 @@ def settings(window):
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
     window.set_child(box)
     fields = []
-    for name, value in zip(("Yellow warning (% used)", "Red warning (% used)"), usage.thresholds()):
+    for name, value in zip(("Yellow warning (%)", "Red warning (%)"), usage.thresholds()):
         box.append(Gtk.Label(label=name, xalign=0))
         field = Gtk.SpinButton.new_with_range(1, 100, 1)
         field.set_value(value)

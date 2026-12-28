@@ -58,7 +58,7 @@ final class MeterModel: ObservableObject {
 
     var latest: AccountSample? { samples.last }
     func statusHelp(now: Date = .now) -> String {
-        let context = conversations.first?.reading.map { "Context \($0.remaining)% left" } ?? "Context unavailable"
+        let context = conversations.first?.reading.map { "Context \($0.percent)% used" } ?? "Context unavailable"
         let reset = latest?.metrics.windows.first(where: { $0.minutes == 300 })?.reset
         let countdown = reset.map { "5-hour limit: \(ResetCountdown(reset: $0, now: now).label())" }
         return ["Codex Context Meter", context, accountBadge, countdown].compactMap { $0 }.joined(separator: " · ")
@@ -69,7 +69,7 @@ final class MeterModel: ObservableObject {
             return "\(shortWindow.remaining)% 5h"
         }
         if let latest, let spend = latest.metrics.spend, spend.isCalendarMonthly(at: latest.date),
-           let percent = spend.percent { return "\(max(0, 100 - percent))% mo" }
+           let percent = spend.percent { return "\(percent)% mo" }
         guard let window = latest?.metrics.windows.first(where: \.isMonthly) ??
                 latest?.metrics.windows.first(where: { $0.minutes == 10080 }) ??
                 latest?.metrics.windows.first else { return nil }
@@ -82,7 +82,7 @@ final class MeterModel: ObservableObject {
             else if let minutes = window.minutes { unit = "\(minutes)m" }
             else { return nil }
         }
-        return "\(window.remaining)% \(unit)"
+        return "\(window.used)% \(unit)"
     }
 
     func save(_ value: Thresholds) {

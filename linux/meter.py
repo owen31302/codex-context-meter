@@ -3,7 +3,6 @@ import argparse
 from contextlib import closing
 from datetime import datetime
 import json
-import math
 import os
 from pathlib import Path
 import selectors
@@ -121,18 +120,15 @@ def quotas(include_spend=False):
     return windows
 
 
-def context_balance(reading):
-    used, limit = reading
-    left = 1 - min(1, max(0, used / limit))
-    return math.floor(left * 100 + 0.5), math.floor(left * 10 + 0.5)
-
-
-def quota_remaining(window):
+def five_hour_remaining(window):
     return max(0, min(100, 100 - window["usedPercent"]))
 
 
 def quota_text(window):
-    text = f"{quota_remaining(window):g}% left"
+    if window.get("windowDurationMins") == 300:
+        text = f"{five_hour_remaining(window):g}% left"
+    else:
+        text = f'{window["usedPercent"]:g}% used' '' .rstrip()
     reset = window.get("resetsAt")
     if type(reset) is int:
         minutes = max(0, (reset - int(time.time()) + 59) // 60)

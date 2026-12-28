@@ -10,7 +10,8 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("AyatanaAppIndicator3", "0.1")
 from gi.repository import AyatanaAppIndicator3 as Indicator, Gdk, Gio, GLib, Gtk
 
-from meter import context_balance, quota_remaining
+
+from meter import five_hour_remaining
 
 
 APP_ID = "io.github.owen31302.CodexContextMeter"
@@ -117,9 +118,9 @@ class Meter(Gtk.Application):
 
     def render(self):
         reading = self.rows[0][2] if self.rows else None
-        context = f"{context_balance(reading)[0]}%" if reading else "—"
+        context = f"{reading[0] / reading[1]:.0%}" if reading else "—"
         five_hour = self.windows.get(300)
-        account = f" · 5h {quota_remaining(five_hour):g}%" if five_hour else ""
+        account = f' · 5h {five_hour_remaining(five_hour):g}%' if five_hour else ""
         self.indicator.set_label(f"{context}{account}", "100% · 5h 100%")
         self.indicator.set_title(f"Codex context {context}{account}")
         if not self.window.get_visible():
@@ -133,10 +134,8 @@ class Meter(Gtk.Application):
             self.label(title)
             if reading:
                 used, limit = reading
-                balance, _ = context_balance(reading)
-                left = max(0, limit - used)
-                progress = Gtk.ProgressBar(show_text=True, fraction=left / limit,
-                                           text=f"{balance}% left · {left:,} / {limit:,} tokens")
+                progress = Gtk.ProgressBar(show_text=True, fraction=min(1, used / limit),
+                                           text=f"{used / limit:.0%} · {used:,} / {limit:,} tokens")
                 self.content.pack_start(progress, False, False, 0)
             else:
                 self.label("Context reading unavailable")
