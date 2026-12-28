@@ -6,6 +6,22 @@ See how much context your latest Codex desktop conversation has used, from the m
 | --- | --- |
 | <img src="Screenshots/menu-bar.png" alt="macOS context meter and five-hour usage"> | <img src="Screenshots/cosmic-panel.png" alt="Context Meter running on the COSMIC top panel"> |
 
+## Use Codex Context Meter
+
+- **Context.** The ten cells and percentage show how much of the chat’s context window is used. The panel lists the three most recently used local desktop conversations, including idle chats. On macOS, hover over a row’s meter for exact token counts. On COSMIC, the counts appear under each meter.
+- **Five-hour account limit.** The menu bar shows the percentage used, labeled `5h`. On macOS, hover over the menu bar item to see when it resets. The panel shows a live reset countdown such as `Resets in 1h 24m`. On macOS, hover over it for seconds and the exact local reset time. The weekly limit is also visible in the panel when reported.
+- **Thresholds.** Open the gear on macOS or **Settings** on COSMIC to set yellow and red context thresholds. The defaults are 75% and 90%. Enter whole numbers from 1 to 100 with yellow below red, then click **Save**.
+- **Open to Compact.** Open a specific conversation and copy `/compact`. Paste it into the Codex composer and send it. The context meter updates after Codex writes the new reading. [Codex commands and links](https://learn.chatgpt.com/docs/app/commands)
+- **Usage History.** Follow the percentage of your five-hour quota used. The chart shows observed samples, with separate lines across resets. See 7, 30 or 90 days of local tokens by cached input, uncached input, output and unclassified usage. Spend and projection appear only when the account provides the applicable monetary data.
+
+**macOS fixture screenshots**
+
+The macOS screenshots use synthetic data. The COSMIC top-panel image above is a capture from a running Pop!_OS session.
+
+| Recent conversations | Usage History |
+| --- | --- |
+| <img src="Screenshots/recent-conversations.png" alt="Recent conversations, five-hour countdown and weekly limit" width="340"> | <img src="Screenshots/usage-history.png" alt="Daily local token totals and sample spend charts" width="520"> |
+
 ## Install on macOS
 
 **Requires macOS 14 or later, an Apple silicon or Intel Mac, and the Codex desktop app.** Sign in to Codex with your personal ChatGPT account to see account limits.
@@ -65,22 +81,6 @@ bash linux/build-deb.sh 0.1.0 /tmp/codex-context-meter-build
 Install the resulting package with `sudo apt install /path/to/package.deb`.
 
 </details>
-
-## Use Codex Context Meter
-
-- **Context.** The ten cells and percentage show how much of the chat’s context window is used. The panel lists the three most recently used local desktop conversations, including idle chats. On macOS, hover over a row’s meter for exact token counts. On COSMIC, the counts appear under each meter.
-- **Five-hour account limit.** The menu bar shows the percentage used, labeled `5h`. On macOS, hover over the menu bar item to see when it resets. The panel shows a live reset countdown such as `Resets in 1h 24m`. On macOS, hover over it for seconds and the exact local reset time. The weekly limit is also visible in the panel when reported.
-- **Thresholds.** Open the gear on macOS or **Settings** on COSMIC to set yellow and red context thresholds. The defaults are 75% and 90%. Enter whole numbers from 1 to 100 with yellow below red, then click **Save**.
-- **Open to Compact.** Open a specific conversation and copy `/compact`. Paste it into the Codex composer and send it. The context meter updates after Codex writes the new reading. [Codex commands and links](https://learn.chatgpt.com/docs/app/commands)
-- **Usage History.** Follow the percentage of your five-hour quota used. The chart shows observed samples, with separate lines across resets. See 7, 30 or 90 days of local tokens by cached input, uncached input, output and unclassified usage. Spend and projection appear only when the account provides the applicable monetary data.
-
-**macOS fixture screenshots**
-
-The macOS screenshots use synthetic data. The COSMIC top-panel image above is a capture from a running Pop!_OS session.
-
-| Recent conversations | Usage History |
-| --- | --- |
-| <img src="Screenshots/recent-conversations.png" alt="Recent conversations, five-hour countdown and weekly limit" width="340"> | <img src="Screenshots/usage-history.png" alt="Daily local token totals and sample spend charts" width="520"> |
 
 ## Data and privacy
 
