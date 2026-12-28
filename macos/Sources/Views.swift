@@ -9,7 +9,7 @@ struct Segments: View {
     var body: some View {
         HStack(spacing: compact ? 1.5 : 3) {
             ForEach(0..<10) { index in
-                let filled = index < (reading?.filled ?? 0)
+                let filled = index < (reading?.remainingCells ?? 0)
                 let shape = RoundedRectangle(cornerRadius: compact ? 1 : 1.5)
                 shape.fill(filled ? thresholds.color(reading?.percent) : Color.primary.opacity(0.10))
                     .overlay {
@@ -30,7 +30,7 @@ struct StatusContent: View {
             Image(systemName: "gauge.with.dots.needle.50percent")
                 .font(.system(size: 12, weight: .semibold))
             Segments(reading: reading, thresholds: model.thresholds, compact: true)
-            Text(reading.map { "\($0.percent)%" } ?? "—")
+            Text(reading.map { "\($0.remaining)%" } ?? "—")
             if let account = model.accountBadge {
                 Text("·")
                 Text(account).fontWeight(.semibold)
@@ -97,7 +97,7 @@ struct MenuContent: View {
                     HStack(spacing: 8) {
                         HStack(spacing: 8) {
                             Segments(reading: chat.reading, thresholds: model.thresholds)
-                            Text(chat.reading.map { "\($0.percent)% used" } ?? "No data")
+                            Text(chat.reading.map { "\($0.remaining)% left" } ?? "No data")
                                 .monospacedDigit().fixedSize()
                         }
                         .help(chat.reading?.help ?? "Context usage is unavailable")
@@ -140,7 +140,7 @@ struct MenuContent: View {
                     HStack {
                         Text(window.title).fontWeight(.medium)
                         Spacer()
-                        Text("\(window.used)% used · \(window.remaining)% left").monospacedDigit()
+                        Text("\(window.remaining)% left").monospacedDigit()
                     }
                     if let reset = window.reset {
                         if window.minutes == 300 {

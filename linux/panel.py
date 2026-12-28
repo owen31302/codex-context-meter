@@ -10,7 +10,7 @@ import time
 
 import cairo
 
-from meter import quotas, recent
+from meter import context_balance, quota_remaining, quotas, recent
 import popup
 from usage import save_sample, thresholds
 
@@ -24,8 +24,9 @@ def render(reading, window, limits):
     pen = cairo.Context(surface)
     pen.scale(DISPLAY_SCALE, DISPLAY_SCALE)
     ratio = min(1, max(0, reading[0] / reading[1])) if reading else 0
-    context = f"{math.floor(ratio * 100 + 0.5)}%" if reading else "—"
-    quota = f'{window["usedPercent"]:g}% 5h' if window else None
+    balance, filled = context_balance(reading) if reading else (None, 0)
+    context = f"{balance}%" if balance is not None else "—"
+    quota = f"{quota_remaining(window):g}% 5h" if window else None
 
     pen.set_font_size(12)
     pen.select_font_face("Open Sans")
@@ -48,7 +49,6 @@ def render(reading, window, limits):
     pen.stroke()
 
     x += 18
-    filled = math.floor(ratio * 10 + 0.5)
     yellow, red = limits
     color = ((1, 0.34, 0.34) if ratio * 100 >= red else
              (1, 0.79, 0) if ratio * 100 >= yellow else (0.36, 0.73, 1))

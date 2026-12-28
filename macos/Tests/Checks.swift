@@ -13,8 +13,8 @@ struct Checks {
         let db = dir.appending(path: "Usage.sqlite")
         let before = ContextReading(used: 44_000, limit: 475_000)
         let after = ContextReading(used: 20_000, limit: 475_000)
-        precondition(before.percent == 9 && before.filled == 1)
-        precondition(after.percent == 4 && after.filled == 0)
+        precondition(before.percent == 9 && before.remaining == 91 && before.remainingCells == 9)
+        precondition(after.percent == 4 && after.remaining == 96 && after.remainingCells == 10)
         let now = Date.now
         let countdown = ResetCountdown(reset: now.addingTimeInterval(5_001), now: now)
         precondition(countdown.label() == "Resets in 1h 24m")
@@ -75,7 +75,7 @@ struct Checks {
         precondition(model.thresholds.color(89) == .yellow)
         precondition(model.thresholds.color(90) == .red)
         let demo = MeterModel(demo: true)
-        precondition(demo.accountBadge == "27% 5h")
+        precondition(demo.accountBadge == "73% 5h")
         precondition(demo.statusHelp(now: demo.latest!.date).contains("5-hour limit: Resets in 1h 24m"))
         precondition(!model.statusHelp().contains("Resets in"))
         let selected = Thresholds(yellow: 7, red: 9)!
