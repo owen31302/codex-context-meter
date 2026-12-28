@@ -9,7 +9,7 @@ See how much context your latest Codex desktop conversation has used, from the m
 ## Use Codex Context Meter
 
 - **Context.** The ten cells and percentage show how much of the chat’s context window is used. The panel lists the three most recently used local desktop conversations, including idle chats. On macOS, hover over a row’s meter for exact token counts. On COSMIC, the counts appear under each meter.
-- **Five-hour account limit.** The current source shows the percentage left, labeled `5h`. The published releases and screenshots show the percentage used. On macOS, hover over the menu bar item to see when it resets. The panel shows a live reset countdown such as `Resets in 1h 24m`. On macOS, hover over it for seconds and the exact local reset time. The weekly limit is also visible in the panel when reported.
+- **Five-hour account limit.** On COSMIC 0.1.1, the `5h` badge shows the percentage left. The current macOS DMG (1.0.6) still shows the percentage used. On macOS, hover over the menu bar item to see when it resets. The panel shows a live reset countdown such as `Resets in 1h 24m`. On macOS, hover over it for seconds and the exact local reset time. The weekly limit is also visible in the panel when reported.
 - **Thresholds.** Open the gear on macOS or **Settings** on COSMIC to set yellow and red context thresholds. The defaults are 75% and 90%. Enter whole numbers from 1 to 100 with yellow below red, then click **Save**.
 - **Open to Compact.** Open a specific conversation and copy `/compact`. Paste it into the Codex composer and send it. The context meter updates after Codex writes the new reading. [Codex commands and links](https://learn.chatgpt.com/docs/app/commands)
 - **Usage History.** Follow the percentage of your five-hour quota used. The chart shows observed samples, with separate lines across resets. See 7, 30 or 90 days of local tokens by cached input, uncached input, output and unclassified usage. Spend and projection appear only when the account provides the applicable monetary data.
@@ -43,12 +43,12 @@ system for the prebuilt package.** Install and sign in to Codex Desktop and
 the Codex CLI before opening the meter. The launcher can find the CLI in
 `~/.local/bin` or on the desktop session's `PATH`.
 
-1. Download [the Linux .deb](https://github.com/owen31302/codex-context-meter/releases/download/linux-v0.1.0/codex-context-meter_0.1.0_amd64.deb)
-   from the [Linux release](https://github.com/owen31302/codex-context-meter/releases/tag/linux-v0.1.0).
+1. Download [the Linux .deb](https://github.com/owen31302/codex-context-meter/releases/download/linux-v0.1.1/codex-context-meter_0.1.1_amd64.deb)
+   from the [Linux release](https://github.com/owen31302/codex-context-meter/releases/tag/linux-v0.1.1).
 2. From the directory containing the downloaded package, install it with:
 
    ```sh
-   sudo apt install ./codex-context-meter_0.1.0_amd64.deb
+   sudo apt install ./codex-context-meter_0.1.1_amd64.deb
    ```
 
 3. Open **COSMIC Settings → Desktop → Panel → Configure panel applets** and
@@ -75,7 +75,7 @@ Build the package with the system compiler and Wayland development tools:
 sudo apt install build-essential libwayland-dev libwayland-bin
 git clone https://github.com/owen31302/codex-context-meter.git
 cd codex-context-meter
-bash linux/build-deb.sh 0.1.0 /tmp/codex-context-meter-build
+bash linux/build-deb.sh 0.1.1 /tmp/codex-context-meter-build
 ```
 
 Install the resulting package with `sudo apt install /path/to/package.deb`.
