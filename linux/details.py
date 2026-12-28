@@ -5,6 +5,7 @@ from datetime import datetime
 import calendar
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -23,6 +24,21 @@ import usage
 APPLET = "io.github.owen31302.CodexContextMeter.Panel"
 
 
+def remove_panel_applet():
+    config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    panel = config / "cosmic/com.system76.CosmicPanel.Panel/v1"
+    entry = re.compile(rf'^ *"{re.escape(APPLET)}",? *\n', re.MULTILINE)
+    for name in ("plugins_wings", "plugins_center"):
+        path = panel / name
+        try:
+            before = path.read_text()
+        except FileNotFoundError:
+            continue
+        after = entry.sub("", before)
+        if before != after:
+            usage.write_atomic(path, after)
+
+
 def settings(window):
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
     window.set_child(box)
@@ -37,6 +53,25 @@ def settings(window):
     box.append(feedback)
     save = Gtk.Button(label="Save")
     box.append(save)
+    startup = Gtk.CheckButton(label="Start at login", active=True)
+    box.append(startup)
+    box.append(Gtk.Label(
+        label="Unchecking removes this applet from the panel. Add it again in COSMIC panel settings.",
+        xalign=0, wrap=True,
+    ))
+
+    def set_startup(button):
+        if button.get_active():
+            return
+        try:
+            remove_panel_applet()
+        except OSError:
+            feedback.set_text("Could not remove the applet from the COSMIC panel.")
+            button.set_active(True)
+            return
+        button.set_sensitive(False)
+
+    startup.connect("toggled", set_startup)
 
     def apply(_):
         yellow, red = (field.get_value_as_int() for field in fields)
@@ -224,12 +259,7 @@ def history_view(window):
 
 def main(mode):
     if mode == "quit":
-        config = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
-        path = config / "cosmic/com.system76.CosmicPanel.Panel/v1/plugins_wings"
-        before = path.read_text()
-        after = before.replace(f'    "{APPLET}",\n', "")
-        if before != after:
-            usage.write_atomic(path, after)
+        remove_panel_applet()
         return 0
 
     app = Gtk.Application(application_id=f"io.github.owen31302.CodexContextMeter.{mode.capitalize()}")

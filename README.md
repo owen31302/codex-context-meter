@@ -45,12 +45,12 @@ system for the prebuilt package.** Install and sign in to Codex Desktop and
 the Codex CLI before opening the meter. The launcher can find the CLI in
 `~/.local/bin` or on the desktop session's `PATH`.
 
-1. Download [the Linux .deb](https://github.com/owen31302/codex-context-meter/releases/download/linux-v0.1.2/codex-context-meter_0.1.2_amd64.deb)
-   from the [Linux release](https://github.com/owen31302/codex-context-meter/releases/tag/linux-v0.1.2).
+1. Download [the Linux .deb](https://github.com/owen31302/codex-context-meter/releases/download/linux-v0.1.3/codex-context-meter_0.1.3_amd64.deb)
+   from the [Linux release](https://github.com/owen31302/codex-context-meter/releases/tag/linux-v0.1.3).
 2. From the directory containing the downloaded package, install it with:
 
    ```sh
-   sudo apt install ./codex-context-meter_0.1.2_amd64.deb
+   sudo apt install ./codex-context-meter_0.1.3_amd64.deb
    ```
 
 3. Open **COSMIC Settings → Desktop → Panel → Configure panel applets** and
