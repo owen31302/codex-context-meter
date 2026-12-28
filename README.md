@@ -1,10 +1,12 @@
 # Codex Context Meter
 
-See how much context your latest Codex desktop conversation has used, directly in the macOS menu bar. Open the panel to check your three most recent local conversations, the five-hour account limit, and when it resets.
+See how much context your latest Codex desktop conversation has used, from the macOS menu bar or the COSMIC top panel on Pop!_OS. Open the panel to check your three most recent local conversations, the five-hour account limit, and when it resets.
 
-![Codex Context Meter showing conversation context and five-hour quota in the menu bar](Screenshots/menu-bar.png)
+| macOS menu bar | Pop!_OS COSMIC top panel |
+| --- | --- |
+| <img src="Screenshots/menu-bar.png" alt="macOS context meter and five-hour usage"> | <img src="Screenshots/cosmic-panel.png" alt="Context Meter running on the COSMIC top panel"> |
 
-## Download and install
+## Install on macOS
 
 **Requires macOS 14 or later, an Apple silicon or Intel Mac, and the Codex desktop app.** Sign in to Codex with your personal ChatGPT account to see account limits.
 
@@ -18,17 +20,45 @@ To **update** from v1.0.2 or earlier, quit **Codex Meter** first. Install **Code
 
 To **open at login**, add Codex Context Meter in **System Settings → General → Login Items & Extensions → Open at Login**. [Apple’s Login Items guide](https://support.apple.com/en-ie/guide/mac-help/mtusr003/mac)
 
+## Install on Pop!_OS
+
+**Tested on Pop!_OS 24.04 with the COSMIC desktop.** Install and sign in to
+Codex Desktop and the Codex CLI. The panel needs to find the CLI at
+`~/.local/bin/codex` or on the system path (`/usr/bin` or `/bin`).
+
+1. Install the system dependencies:
+
+   ```sh
+   sudo apt install build-essential libwayland-dev libwayland-bin python3-gi python3-cairo python3-gi-cairo gir1.2-gtk-4.0 fonts-open-sans fonts-noto-cjk
+   ```
+
+2. Clone this repository and run the installer from your COSMIC session:
+
+   ```sh
+   git clone https://github.com/owen31302/codex-context-meter.git
+   cd codex-context-meter
+   bash linux/install-panel.sh
+   ```
+
+3. Look for the gauge next to **Status Area** on the COSMIC top panel. Click it
+   to see recent conversations, account limits, settings, and usage history.
+
+The installer builds the panel client, installs it for your user, and adds it to
+the top panel configuration. It expects **Status Area** to be enabled. To
+remove the meter from the panel, choose **Quit** in its dropdown or remove
+**Codex Context Meter** in COSMIC's panel settings.
+
 ## Use Codex Context Meter
 
-- **Context.** The ten cells and percentage show how much of the chat’s context window is used. The panel lists the three most recently used local desktop conversations, including idle chats. Hover over a row’s meter for exact token counts.
-- **Five-hour account limit.** The menu bar shows the percentage used, labeled `5h`. Hover over the menu bar item to see when it resets. The panel shows a live reset countdown such as `Resets in 1h 24m`. Hover over it for seconds and the exact local reset time. The weekly limit is also visible in the panel when reported.
-- **Thresholds.** Open the gear to set yellow and red context thresholds. The defaults are 75% and 90%. Enter whole numbers from 1 to 100 with yellow below red, then click **Save**.
+- **Context.** The ten cells and percentage show how much of the chat’s context window is used. The panel lists the three most recently used local desktop conversations, including idle chats. On macOS, hover over a row’s meter for exact token counts. On COSMIC, the counts appear under each meter.
+- **Five-hour account limit.** The menu bar shows the percentage used, labeled `5h`. On macOS, hover over the menu bar item to see when it resets. The panel shows a live reset countdown such as `Resets in 1h 24m`. On macOS, hover over it for seconds and the exact local reset time. The weekly limit is also visible in the panel when reported.
+- **Thresholds.** Open the gear on macOS or **Settings** on COSMIC to set yellow and red context thresholds. The defaults are 75% and 90%. Enter whole numbers from 1 to 100 with yellow below red, then click **Save**.
 - **Open to Compact.** Open a specific conversation and copy `/compact`. Paste it into the Codex composer and send it. The context meter updates after Codex writes the new reading. [Codex commands and links](https://learn.chatgpt.com/docs/app/commands)
 - **Usage History.** Follow the percentage of your five-hour quota used. The chart shows observed samples, with separate lines across resets. See 7, 30 or 90 days of local tokens by cached input, uncached input, output and unclassified usage. Spend and projection appear only when the account provides the applicable monetary data.
 
-**Fixture screenshots**
+**macOS fixture screenshots**
 
-All screenshots use synthetic conversations and usage data.
+The macOS screenshots use synthetic data. The COSMIC top-panel image above is a capture from a running Pop!_OS session.
 
 | Recent conversations | Usage History |
 | --- | --- |
@@ -40,4 +70,10 @@ Codex Context Meter reads local Codex desktop metadata and token records in plac
 
 Account usage comes from the installed Codex CLI’s app-server and uses its existing sign-in. Available limits depend on the personal plan. If a refresh fails, the panel shows the last successful reading and its timestamp. [Codex app-server overview](https://developers.openai.com/blog/codex-as-a-platform)
 
-Preferences and numeric usage history stay on this Mac. Codex Context Meter stores import progress in `~/Library/Application Support/Codex Meter/Usage.sqlite`. It stores no conversation messages or credentials and has no telemetry.
+Preferences and numeric usage history stay on the device. macOS stores import
+progress in `~/Library/Application Support/Codex Meter/Usage.sqlite`. The
+COSMIC version stores preferences in
+`${XDG_CONFIG_HOME:-~/.config}/codex-context-meter.json` and quota samples in
+`${XDG_STATE_HOME:-~/.local/state}/codex-context-meter/usage.sqlite3`. On COSMIC,
+daily token totals are calculated from local logs when the history window opens.
+The meter stores no conversation messages or credentials and has no telemetry.
