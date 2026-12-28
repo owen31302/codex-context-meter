@@ -14,7 +14,8 @@ import sys
 from tempfile import TemporaryDirectory
 import time
 
-ROOT = Path(__file__).resolve().parent
+MACOS = Path(__file__).resolve().parent
+ROOT = MACOS.parent
 OWNER = "owen31302"
 PROJECT = "codex-context-meter"
 REPO = f"{OWNER}/{PROJECT}"
@@ -61,7 +62,7 @@ class GitHub:
 
 
 def current_plist():
-    return plistlib.loads((ROOT / "Info.plist").read_bytes())
+    return plistlib.loads((MACOS / "Info.plist").read_bytes())
 
 
 def version_tuple(value):
@@ -73,7 +74,7 @@ def version_tuple(value):
 def update_metadata(version, current):
     if version == current["CFBundleShortVersionString"]:
         return
-    path = ROOT / "Info.plist"
+    path = MACOS / "Info.plist"
     source = path.read_text()
     changes = {"CFBundleShortVersionString": version, "CFBundleVersion": str(int(current["CFBundleVersion"]) + 1)}
     for key, value in changes.items():
@@ -93,7 +94,7 @@ def update_metadata(version, current):
 
 def capture_history():
     with TemporaryDirectory(prefix="codex-context-fixture-") as folder:
-        app = ROOT / "build" / f"{TITLE}.app"
+        app = MACOS / "build" / f"{TITLE}.app"
         run("open", "-n", str(app), "--args", "--capture-demo", folder)
         source = Path(folder) / HISTORY.name
         for _ in range(60):
@@ -142,8 +143,8 @@ def prepare(version, current, capture, image, existing_draft, release_files, not
             raise ValueError("An unfinished draft needs the original release commit and local DMG.")
     else:
         update_metadata(version, current)
-        run("./check.sh")
-        run("./build.sh", "--dmg")
+        run("./macos/check.sh")
+        run("./macos/build.sh", "--dmg")
         if capture:
             capture_history()
     verify_dmg(image, version)
@@ -156,7 +157,7 @@ def publish(args):
         raise ValueError("Use a version at least as new as Info.plist.")
     tag = f"v{version}"
     asset_name = f"Codex-Context-Meter-{version}-Universal.dmg"
-    image = ROOT / "build" / f"{TITLE} {version} Universal.dmg"
+    image = MACOS / "build" / f"{TITLE} {version} Universal.dmg"
     if not args.publish:
         print(f"Preview: {tag} → {REPO}\nDMG: {image}\nFixture: {'refresh Usage History' if args.capture_history else 'use checked-in screenshots'}")
         print("With --publish: update metadata, run checks, verify the mounted DMG, push main, upload to a draft, then publish.")
@@ -188,7 +189,7 @@ def publish(args):
 
     git("fetch", "origin", "main")
     run("git", "merge-base", "--is-ancestor", "origin/main", "HEAD")
-    release_files = ["Info.plist", "README.md"]
+    release_files = ["macos/Info.plist", "README.md"]
     if args.capture_history:
         release_files.append(str(HISTORY))
     prepare(version, current, args.capture_history, image, release is not None, release_files, args.notes_file)

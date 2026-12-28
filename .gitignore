@@ -1,4 +1,5 @@
 /build/
+/macos/build/
 .DS_Store
 *.sqlite
 *.sqlite-shm

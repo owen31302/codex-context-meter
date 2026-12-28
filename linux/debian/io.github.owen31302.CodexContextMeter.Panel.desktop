@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Codex Context Meter
+Comment=Conversation context and account usage for Codex
+Exec=/usr/bin/codex-context-meter-panel
+Icon=utilities-system-monitor
+Terminal=false
+NoDisplay=true
+X-CosmicApplet=true

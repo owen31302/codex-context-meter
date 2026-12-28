@@ -1,0 +1,4 @@
+#!/bin/sh
+PATH="$HOME/.local/bin:$PATH"
+export PATH
+exec /usr/lib/codex-context-meter/panel-client /usr/lib/codex-context-meter/panel.py

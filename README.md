@@ -22,31 +22,49 @@ To **open at login**, add Codex Context Meter in **System Settings → General �
 
 ## Install on Pop!_OS
 
-**Tested on Pop!_OS 24.04 with the COSMIC desktop.** Install and sign in to
-Codex Desktop and the Codex CLI. The panel needs to find the CLI at
-`~/.local/bin/codex` or on the system path (`/usr/bin` or `/bin`).
+**Requires Pop!_OS 24.04 with the COSMIC desktop on an Intel or AMD 64-bit
+system for the prebuilt package.** Install and sign in to Codex Desktop and
+the Codex CLI before opening the meter. The launcher can find the CLI in
+`~/.local/bin` or on the desktop session's `PATH`.
 
-1. Install the system dependencies:
-
-   ```sh
-   sudo apt install build-essential libwayland-dev libwayland-bin python3-gi python3-cairo python3-gi-cairo gir1.2-gtk-4.0 fonts-open-sans fonts-noto-cjk
-   ```
-
-2. Clone this repository and run the installer from your COSMIC session:
+1. Download [the Linux .deb](https://github.com/owen31302/codex-context-meter/releases/download/linux-v0.1.0/codex-context-meter_0.1.0_amd64.deb)
+   from the [Linux release](https://github.com/owen31302/codex-context-meter/releases/tag/linux-v0.1.0).
+2. From the directory containing the downloaded package, install it with:
 
    ```sh
-   git clone https://github.com/owen31302/codex-context-meter.git
-   cd codex-context-meter
-   bash linux/install-panel.sh
+   sudo apt install ./codex-context-meter_0.1.0_amd64.deb
    ```
 
-3. Look for the gauge next to **Status Area** on the COSMIC top panel. Click it
-   to see recent conversations, account limits, settings, and usage history.
+3. Open **COSMIC Settings → Desktop → Panel → Configure panel applets** and
+   add **Codex Context Meter**. Click its gauge to open the dropdown.
 
-The installer builds the panel client, installs it for your user, and adds it to
-the top panel configuration. It expects **Status Area** to be enabled. To
-remove the meter from the panel, choose **Quit** in its dropdown or remove
-**Codex Context Meter** in COSMIC's panel settings.
+If you previously used `linux/install-panel.sh`, remove the old per-user
+desktop entry before adding the packaged applet. That entry takes precedence
+over the system package:
+
+```sh
+rm -f "${XDG_DATA_HOME:-$HOME/.local/share}/applications/io.github.owen31302.CodexContextMeter.Panel.desktop"
+```
+
+If COSMIC still shows the old applet after this step, remove it from the panel
+and add it again. Remove the applet in COSMIC Settings to hide it, or use
+`sudo apt remove codex-context-meter` to uninstall the package.
+
+<details>
+<summary>Build from source</summary>
+
+Build the package with the system compiler and Wayland development tools:
+
+```sh
+sudo apt install build-essential libwayland-dev libwayland-bin
+git clone https://github.com/owen31302/codex-context-meter.git
+cd codex-context-meter
+bash linux/build-deb.sh 0.1.0 /tmp/codex-context-meter-build
+```
+
+Install the resulting package with `sudo apt install /path/to/package.deb`.
+
+</details>
 
 ## Use Codex Context Meter
 
@@ -77,3 +95,11 @@ COSMIC version stores preferences in
 `${XDG_STATE_HOME:-~/.local/state}/codex-context-meter/usage.sqlite3`. On COSMIC,
 daily token totals are calculated from local logs when the history window opens.
 The meter stores no conversation messages or credentials and has no telemetry.
+
+## Repository layout
+
+- [`macos/`](macos/) contains the Swift app, integration checks, and DMG release
+  tools. On macOS, run `bash macos/check.sh` for checks or
+  `bash macos/build.sh --dmg` to build a DMG.
+- [`linux/`](linux/) contains the COSMIC applet and Debian packaging scripts.
+- [`Screenshots/`](Screenshots/) contains screenshots for both platforms.

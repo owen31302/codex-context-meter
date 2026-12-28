@@ -10,11 +10,7 @@ panel_config="$config_dir/cosmic/com.system76.CosmicPanel.Panel/v1/plugins_wings
 
 build_dir=$(mktemp -d)
 trap 'rm -rf -- "$build_dir"' EXIT
-wayland-scanner client-header "$source_dir/xdg-shell.xml" "$build_dir/xdg-shell-client.h"
-wayland-scanner private-code "$source_dir/xdg-shell.xml" "$build_dir/xdg-shell-protocol.c"
-cc -std=c11 -O2 -Wall -Wextra -Werror -I"$build_dir" \
-    "$source_dir/panel-client.c" "$build_dir/xdg-shell-protocol.c" \
-    -lwayland-client -o "$build_dir/panel-client"
+bash "$source_dir/build-panel-client.sh" "$build_dir/panel-client"
 
 install -d "$app_dir" "$data_dir/applications"
 install -m644 "$source_dir/meter.py" "$source_dir/panel.py" "$source_dir/popup.py" "$source_dir/usage.py" "$source_dir/details.py" "$app_dir/"
