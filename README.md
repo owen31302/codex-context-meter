@@ -1,6 +1,8 @@
 # Codex Context Meter
 
-See how much context your latest Codex desktop conversation has used, from the macOS menu bar or the COSMIC top panel on Pop!_OS. Open the panel to check your three most recent local conversations, the five-hour account limit, and when it resets.
+Track Codex Desktop context usage and account limits in the macOS menu bar or Pop!_OS COSMIC panel.
+
+Open the panel to check your three most recent local conversations, the five-hour account limit, and when it resets.
 
 | macOS menu bar | Pop!_OS COSMIC top panel |
 | --- | --- |
