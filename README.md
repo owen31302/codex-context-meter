@@ -36,7 +36,7 @@ The app is ad hoc signed and unnotarized. If macOS blocks the first launch and y
 
 To **update** from v1.0.2 or earlier, quit **Codex Meter** first. Install **Codex Context Meter.app** and remove the old **Codex Meter.app** from Applications. Your settings and local usage history carry over. If you added the old app to Login Items, select the new app there.
 
-To **open at login**, add Codex Context Meter in **System Settings → General → Login Items & Extensions → Open at Login**. [Apple’s Login Items guide](https://support.apple.com/en-ie/guide/mac-help/mtusr003/mac)
+To control whether Codex Context Meter opens at login, add or remove it in **System Settings → General → Login Items & Extensions → Open at Login**. [Apple’s Login Items guide](https://support.apple.com/en-ie/guide/mac-help/mtusr003/mac)
 
 ## Install on Pop!_OS
 
@@ -55,6 +55,15 @@ the Codex CLI before opening the meter. The launcher can find the CLI in
 
 3. Open **COSMIC Settings → Desktop → Panel → Configure panel applets** and
    add **Codex Context Meter**. Click its gauge to open the dropdown.
+
+### Start at login on Pop!_OS
+
+The applet starts at login when it is on the COSMIC panel. To turn this
+off, click the gauge, open **Settings**, and uncheck **Start at login**.
+The applet is removed from the panel immediately.
+
+To turn it back on, open **COSMIC Settings → Desktop → Panel →
+Configure panel applets** and add **Codex Context Meter** again.
 
 If you previously used `linux/install-panel.sh`, remove the old per-user
 desktop entry before adding the packaged applet. That entry takes precedence
