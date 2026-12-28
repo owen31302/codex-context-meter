@@ -15,8 +15,8 @@
 
 #include "xdg-shell-client.h"
 
-enum { WIDTH = 252, HEIGHT = 38, MENU_WIDTH = 420, MENU_HEIGHT = 470 };
-enum { BAR_BYTES = WIDTH * HEIGHT * 4, FRAME_BYTES = BAR_BYTES + MENU_WIDTH * MENU_HEIGHT * 4 };
+enum { WIDTH = 252, HEIGHT = 38, MENU_WIDTH = 420, MENU_HEIGHT = 470, MENU_SCALE = 2 };
+enum { BAR_BYTES = WIDTH * HEIGHT * 4, FRAME_BYTES = BAR_BYTES + MENU_WIDTH * MENU_HEIGHT * MENU_SCALE * MENU_SCALE * 4 };
 
 struct slot {
     struct wl_buffer *buffer;
@@ -28,7 +28,7 @@ struct canvas {
     struct slot slots[2];
     unsigned char *pixels;
     size_t bytes;
-    int width, height;
+    int width, height, scale;
     bool configured;
     bool dirty;
     bool mapped;
@@ -83,10 +83,9 @@ static void draw(struct canvas *canvas, const unsigned char *frame, const char *
 static void registry_global(void *data, struct wl_registry *registry, uint32_t name,
                             const char *interface, uint32_t version)
 {
-    (void)version;
     struct panel *panel = data;
-    if (!strcmp(interface, wl_compositor_interface.name))
-        panel->compositor = wl_registry_bind(registry, name, &wl_compositor_interface, 1);
+    if (!strcmp(interface, wl_compositor_interface.name) && version >= 3)
+        panel->compositor = wl_registry_bind(registry, name, &wl_compositor_interface, 3);
     else if (!strcmp(interface, wl_shm_interface.name))
         panel->shm = wl_registry_bind(registry, name, &wl_shm_interface, 1);
     else if (!strcmp(interface, wl_seat_interface.name) && !panel->seat)
@@ -183,6 +182,7 @@ static void open_menu(struct panel *panel)
     xdg_positioner_set_constraint_adjustment(position, XDG_POSITIONER_CONSTRAINT_ADJUSTMENT_SLIDE_X
                                             | XDG_POSITIONER_CONSTRAINT_ADJUSTMENT_FLIP_Y);
     panel->menu.surface = wl_compositor_create_surface(panel->compositor);
+    wl_surface_set_buffer_scale(panel->menu.surface, panel->menu.scale);
     panel->menu_role = xdg_wm_base_get_xdg_surface(panel->shell, panel->menu.surface);
     xdg_surface_add_listener(panel->menu_role, &surface_events, &panel->menu);
     panel->popup = xdg_surface_get_popup(panel->menu_role, panel->bar_role, position);
@@ -239,7 +239,7 @@ static void pointer_button(void *data, struct wl_pointer *pointer, uint32_t seri
         /* Close the dropdown before bringing another window forward. */
         if ((panel->y >= 430 && (panel->x <= 135 || panel->x >= 350))
             || (panel->y < 53 && panel->x >= 325)
-            || (panel->y >= 87 && panel->y < 281 && panel->x >= 283
+            || (panel->y >= 87 && panel->y < 281 && panel->x >= 272 && panel->x <= 396
                 && (panel->y - 87) % 65 >= 29 && (panel->y - 87) % 65 <= 56))
             close_menu(panel);
     }
@@ -275,8 +275,10 @@ static const struct wl_seat_listener seat_events = { .capabilities = seat_capabi
 static bool create_buffers(struct wl_shm *shm, struct canvas *canvas)
 {
     int fd = memfd_create("codex-context-meter", MFD_CLOEXEC);
-    int stride = canvas->width * 4;
-    canvas->bytes = (size_t)stride * canvas->height;
+    int width = canvas->width * canvas->scale;
+    int height = canvas->height * canvas->scale;
+    int stride = width * 4;
+    canvas->bytes = (size_t)stride * height;
     if (fd < 0)
         return false;
     if (ftruncate(fd, 2 * canvas->bytes) < 0) {
@@ -292,8 +294,8 @@ static bool create_buffers(struct wl_shm *shm, struct canvas *canvas)
     close(fd);
     for (int i = 0; i < 2; i++) {
         struct slot *slot = &canvas->slots[i];
-        slot->buffer = wl_shm_pool_create_buffer(pool, i * canvas->bytes, canvas->width,
-                                                 canvas->height, stride, WL_SHM_FORMAT_ARGB8888);
+        slot->buffer = wl_shm_pool_create_buffer(pool, i * canvas->bytes, width,
+                                                 height, stride, WL_SHM_FORMAT_ARGB8888);
         wl_buffer_add_listener(slot->buffer, &buffer_events, slot);
     }
     wl_shm_pool_destroy(pool);
@@ -367,8 +369,8 @@ int main(int argc, char **argv)
 
     signal(SIGPIPE, SIG_IGN);
     struct panel panel = {
-        .bar = {.width = WIDTH, .height = HEIGHT},
-        .menu = {.width = MENU_WIDTH, .height = MENU_HEIGHT},
+        .bar = {.width = WIDTH, .height = HEIGHT, .scale = 1},
+        .menu = {.width = MENU_WIDTH, .height = MENU_HEIGHT, .scale = MENU_SCALE},
     };
     struct wl_registry *registry = wl_display_get_registry(display);
     wl_registry_add_listener(registry, &registry_events, &panel);
